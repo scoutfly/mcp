@@ -1,0 +1,11 @@
+{
+  "name": "scoutfly",
+  "version": "1.0.0",
+  "description": "Your recruiting workspace in your assistant: candidates and jobs from your ATS, and call transcripts. Every change waits for a recruiter's yes.",
+  "author": { "name": "Scoutfly" },
+  "homepage": "https://scoutfly.ai/api",
+  "repository": "https://github.com/scoutfly/mcp",
+  "license": "MIT",
+  "keywords": ["recruiting", "ats", "candidates", "recruitment", "call-transcripts", "mcp"],
+  "logo": "assets/logo.svg"
+}

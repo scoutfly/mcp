@@ -1,0 +1,25 @@
+{
+	"$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+	"name": "ai.scoutfly/scoutfly",
+	"title": "Scoutfly",
+	"description": "Recruiting workspace: candidates and jobs from your ATS, call transcripts. Changes need a yes.",
+	"repository": {
+		"url": "https://github.com/scoutfly/mcp",
+		"source": "github"
+	},
+	"version": "0.1.1",
+	"websiteUrl": "https://scoutfly.ai/api",
+	"icons": [
+		{
+			"src": "https://scoutfly.ai/favicon.svg",
+			"mimeType": "image/svg+xml",
+			"sizes": ["any"]
+		}
+	],
+	"remotes": [
+		{
+			"type": "streamable-http",
+			"url": "https://app.scoutfly.ai/mcp"
+		}
+	]
+}

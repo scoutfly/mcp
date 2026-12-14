@@ -1,0 +1,633 @@
+{
+	"server": "ai.scoutfly/scoutfly",
+	"tools": [
+		{
+			"name": "get_workspace",
+			"title": "This workspace",
+			"kind": "read",
+			"description": "Who you act for, which ATS this workspace uses, whether calls are available and whether personal details are hidden. Start here.",
+			"annotations": {
+				"readOnlyHint": true,
+				"openWorldHint": false
+			},
+			"inputSchema": {
+				"type": "object",
+				"properties": {},
+				"additionalProperties": false
+			}
+		},
+		{
+			"name": "search_candidates",
+			"title": "Search candidates",
+			"kind": "read",
+			"description": "Candidates in the workspace's ATS, newest first, optionally matching a search term (a name, a job title, a city). Comes in pages.",
+			"annotations": {
+				"readOnlyHint": true,
+				"openWorldHint": false
+			},
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"query": {
+						"type": "string",
+						"maxLength": 100,
+						"description": "Search term."
+					},
+					"limit": {
+						"type": "integer",
+						"minimum": 1,
+						"maximum": 50,
+						"description": "How many (default 25, max 50)."
+					},
+					"cursor": {
+						"type": "string",
+						"maxLength": 2000,
+						"description": "The \"next\" value of the previous answer, for the next page."
+					}
+				},
+				"additionalProperties": false
+			}
+		},
+		{
+			"name": "get_candidate",
+			"title": "One candidate",
+			"kind": "read",
+			"description": "One candidate from the ATS by the id search_candidates gave: their details, the ATS's own fields, the names of their files, and how many calls Scoutfly has with them.",
+			"annotations": {
+				"readOnlyHint": true,
+				"openWorldHint": false
+			},
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 200,
+						"description": "The candidate id."
+					}
+				},
+				"required": [
+					"id"
+				],
+				"additionalProperties": false
+			}
+		},
+		{
+			"name": "search_jobs",
+			"title": "Search jobs",
+			"kind": "read",
+			"description": "Jobs (vacancies) in the workspace's ATS, optionally matching a search term. Comes in pages.",
+			"annotations": {
+				"readOnlyHint": true,
+				"openWorldHint": false
+			},
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"query": {
+						"type": "string",
+						"maxLength": 100,
+						"description": "Search term."
+					},
+					"limit": {
+						"type": "integer",
+						"minimum": 1,
+						"maximum": 50,
+						"description": "How many (default 25, max 50)."
+					},
+					"cursor": {
+						"type": "string",
+						"maxLength": 2000,
+						"description": "The \"next\" value of the previous answer, for the next page."
+					}
+				},
+				"additionalProperties": false
+			}
+		},
+		{
+			"name": "get_job",
+			"title": "A job with its pipeline and shortlist",
+			"kind": "read",
+			"description": "One job from the ATS (id from search_jobs): the requirements the recruiter wrote in Scoutfly, the shortlist they built with which requirements each person has confirmed, and who is on the job's pipeline in the ATS, by stage. In-house workspaces also get the hiring managers a shortlist can be shared with.",
+			"annotations": {
+				"readOnlyHint": true,
+				"openWorldHint": false
+			},
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"job_id": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 128,
+						"description": "The job id."
+					}
+				},
+				"required": [
+					"job_id"
+				],
+				"additionalProperties": false
+			}
+		},
+		{
+			"name": "list_candidate_calls",
+			"title": "A candidate's calls",
+			"kind": "read",
+			"description": "The phone calls Scoutfly matched to one candidate, newest first, with who called and whether there is a transcript.",
+			"annotations": {
+				"readOnlyHint": true,
+				"openWorldHint": false
+			},
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"candidate_id": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 200,
+						"description": "The candidate id."
+					}
+				},
+				"required": [
+					"candidate_id"
+				],
+				"additionalProperties": false
+			}
+		},
+		{
+			"name": "get_call_transcript",
+			"title": "A call transcript",
+			"kind": "read",
+			"description": "What was said in one call, line by line, as the phone system transcribed it. Take source and call_id from list_candidate_calls.",
+			"annotations": {
+				"readOnlyHint": true,
+				"openWorldHint": false
+			},
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"candidate_id": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 200,
+						"description": "The candidate id."
+					},
+					"source": {
+						"type": "string",
+						"maxLength": 64,
+						"description": "From list_candidate_calls."
+					},
+					"call_id": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 200,
+						"description": "From list_candidate_calls."
+					}
+				},
+				"required": [
+					"candidate_id",
+					"source",
+					"call_id"
+				],
+				"additionalProperties": false
+			}
+		},
+		{
+			"name": "list_unmatched_calls",
+			"title": "Unmatched calls",
+			"kind": "read",
+			"description": "Phone calls of the last weeks that matched no candidate's number: who called, when, which recruiter. To say whose call it was, see attach_call (if this connection may propose changes).",
+			"annotations": {
+				"readOnlyHint": true,
+				"openWorldHint": false
+			},
+			"inputSchema": {
+				"type": "object",
+				"properties": {},
+				"additionalProperties": false
+			}
+		},
+		{
+			"name": "approval_status",
+			"title": "Status of a request",
+			"kind": "read",
+			"description": "What happened to a change this connection asked for: pending (waiting for a person in Scoutfly), done, failed, declined, expired or withdrawn. Never say a change is made before this says done.",
+			"annotations": {
+				"readOnlyHint": true,
+				"openWorldHint": false
+			},
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"request_id": {
+						"type": "string",
+						"minLength": 36,
+						"maxLength": 36,
+						"description": "The request_id a proposing tool returned."
+					}
+				},
+				"required": [
+					"request_id"
+				],
+				"additionalProperties": false
+			}
+		},
+		{
+			"name": "add_note",
+			"title": "Propose a note in the ATS",
+			"kind": "propose",
+			"description": "Propose a note on a candidate in the ATS. Write it as the recruiter would: what was said and agreed, with dates. Plain text, no greetings. The recruiter reads and approves it in Scoutfly before it is saved; edit nothing else. Over this connection it is a REQUEST: it returns a request_id, and approval_status says what happened.",
+			"annotations": {
+				"readOnlyHint": false,
+				"destructiveHint": false,
+				"idempotentHint": true,
+				"openWorldHint": true
+			},
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"candidate_id": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 200,
+						"description": "The candidate id (from search_candidates)."
+					},
+					"text": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 4000,
+						"description": "The note, at most 4000 characters."
+					}
+				},
+				"required": [
+					"candidate_id",
+					"text"
+				],
+				"additionalProperties": false
+			}
+		},
+		{
+			"name": "attach_call",
+			"title": "Propose whose call it was",
+			"kind": "propose",
+			"description": "Propose that an unmatched phone call (list_unmatched_calls) was with this candidate, so it shows on their timeline with its transcript. Only when the call itself makes it clear; otherwise ask the recruiter. A person approves it in Scoutfly first. Over this connection it is a REQUEST: it returns a request_id, and approval_status says what happened.",
+			"annotations": {
+				"readOnlyHint": false,
+				"destructiveHint": false,
+				"idempotentHint": true,
+				"openWorldHint": false
+			},
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"call_id": {
+						"type": "string",
+						"minLength": 3,
+						"maxLength": 200,
+						"pattern": "^[a-z0-9][a-z0-9-]{0,63}:[\\w.:=-]{1,128}$",
+						"description": "The call id from list_unmatched_calls."
+					},
+					"candidate_id": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 200,
+						"description": "The candidate id (from search_candidates)."
+					}
+				},
+				"required": [
+					"call_id",
+					"candidate_id"
+				],
+				"additionalProperties": false
+			}
+		},
+		{
+			"name": "ignore_call",
+			"title": "Propose to set a call aside",
+			"kind": "propose",
+			"description": "Propose to set an unmatched phone call aside (a supplier, a wrong number, a private call), so it leaves the list. A person approves it in Scoutfly first. Over this connection it is a REQUEST: it returns a request_id, and approval_status says what happened.",
+			"annotations": {
+				"readOnlyHint": false,
+				"destructiveHint": false,
+				"idempotentHint": true,
+				"openWorldHint": false
+			},
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"call_id": {
+						"type": "string",
+						"minLength": 3,
+						"maxLength": 200,
+						"pattern": "^[a-z0-9][a-z0-9-]{0,63}:[\\w.:=-]{1,128}$",
+						"description": "The call id from list_unmatched_calls."
+					}
+				},
+				"required": [
+					"call_id"
+				],
+				"additionalProperties": false
+			}
+		},
+		{
+			"name": "add_to_shortlist",
+			"title": "Propose someone for a shortlist",
+			"kind": "propose",
+			"description": "Propose to put a candidate on a job's shortlist in Scoutfly (get_job shows it). Only someone the recruiter chose or asked for: you never rank or select on your own. The recruiter approves it in Scoutfly first. Over this connection it is a REQUEST: it returns a request_id, and approval_status says what happened.",
+			"annotations": {
+				"readOnlyHint": false,
+				"destructiveHint": false,
+				"idempotentHint": true,
+				"openWorldHint": false
+			},
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"job_id": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 128,
+						"description": "The job id (from search_jobs)."
+					},
+					"candidate_id": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 128,
+						"description": "The candidate id (from search_candidates or get_job)."
+					}
+				},
+				"required": [
+					"job_id",
+					"candidate_id"
+				],
+				"additionalProperties": false
+			}
+		},
+		{
+			"name": "share_shortlist",
+			"title": "Propose to share a shortlist",
+			"kind": "propose",
+			"description": "Propose to share a job's shortlist with a hiring manager (manager_id from get_job's hiring_managers): everyone on it, or the candidate_ids given. It replaces what that hiring manager saw of this job. They see names, headline, place and which requirements are confirmed; never notes, calls or the pipeline. The recruiter approves it in Scoutfly first. Over this connection it is a REQUEST: it returns a request_id, and approval_status says what happened.",
+			"annotations": {
+				"readOnlyHint": false,
+				"destructiveHint": false,
+				"idempotentHint": true,
+				"openWorldHint": false
+			},
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"job_id": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 128,
+						"description": "The job id."
+					},
+					"manager_id": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 200,
+						"description": "The hiring manager (from get_job)."
+					},
+					"candidate_ids": {
+						"type": "array",
+						"minItems": 1,
+						"maxItems": 50,
+						"items": {
+							"type": "string",
+							"minLength": 1,
+							"maxLength": 128
+						},
+						"description": "Optional: only these people of the shortlist. Default: all of it."
+					}
+				},
+				"required": [
+					"job_id",
+					"manager_id"
+				],
+				"additionalProperties": false
+			}
+		},
+		{
+			"name": "attach_calls",
+			"title": "Propose whose calls they were",
+			"kind": "propose",
+			"description": "Propose several matches at once (at most 20): for each unmatched phone call (list_unmatched_calls), the candidate it was with. Only the calls the call itself makes clear; leave out the rest and tell the recruiter. Each match is its own request; the recruiter ticks the ones to carry out in Scoutfly. Over this connection each item is a REQUEST: it returns request_ids, and approval_status says what happened to each.",
+			"annotations": {
+				"readOnlyHint": false,
+				"destructiveHint": false,
+				"idempotentHint": true,
+				"openWorldHint": false
+			},
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"matches": {
+						"type": "array",
+						"minItems": 1,
+						"maxItems": 20,
+						"items": {
+							"type": "object",
+							"properties": {
+								"call_id": {
+									"type": "string",
+									"minLength": 3,
+									"maxLength": 200,
+									"pattern": "^[a-z0-9][a-z0-9-]{0,63}:[\\w.:=-]{1,128}$",
+									"description": "The call id from list_unmatched_calls."
+								},
+								"candidate_id": {
+									"type": "string",
+									"minLength": 1,
+									"maxLength": 200,
+									"description": "The candidate id (from search_candidates)."
+								}
+							},
+							"required": [
+								"call_id",
+								"candidate_id"
+							],
+							"additionalProperties": false
+						}
+					}
+				},
+				"required": [
+					"matches"
+				],
+				"additionalProperties": false
+			}
+		},
+		{
+			"name": "save_draft",
+			"title": "Save a draft for the recruiter",
+			"kind": "propose",
+			"description": "Save a follow-up email or a candidate profile under Drafts in Scoutfly, for the recruiter to check, change and send themselves. Scoutfly never sends it. Write only from what Scoutfly returned (calls, notes, the record), in the recruiter's language and voice; no claims you cannot source. Returns draft_id and drafts_url.",
+			"annotations": {
+				"readOnlyHint": false,
+				"destructiveHint": false,
+				"idempotentHint": true,
+				"openWorldHint": false
+			},
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"kind": {
+						"type": "string",
+						"enum": [
+							"email",
+							"profile"
+						],
+						"description": "email: a message to the candidate or a client; profile: a candidate profile."
+					},
+					"candidate_id": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 200,
+						"description": "The candidate it is about (from search_candidates), if any."
+					},
+					"title": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 200,
+						"description": "The subject line, or the profile heading."
+					},
+					"body": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 8000,
+						"description": "Plain text, at most 8000 characters."
+					}
+				},
+				"required": [
+					"kind",
+					"title",
+					"body"
+				],
+				"additionalProperties": false
+			}
+		}
+	],
+	"prompts": [
+		{
+			"name": "intake_to_search",
+			"title": "Intake to search",
+			"description": "From a job to the people worth a call: sharpens the requirements with you, searches your ATS in several ways and shows the evidence per requirement. Unranked: you choose.",
+			"arguments": [
+				{
+					"name": "job",
+					"description": "The job title (or its id in the ATS).",
+					"required": true
+				},
+				{
+					"name": "how_many",
+					"description": "Optional: how many people to look at, at most 25. Default: 12.",
+					"required": false
+				},
+				{
+					"name": "language",
+					"description": "Optional: the language to answer in, for example Dutch. Default: the language you write in.",
+					"required": false
+				}
+			]
+		},
+		{
+			"name": "call_cycle",
+			"title": "Call cycle",
+			"description": "Before a call: a briefing with the questions that close the gaps. After it: a debrief with quotes, commitments and changes, a proposed ATS note and a follow-up draft.",
+			"arguments": [
+				{
+					"name": "candidate",
+					"description": "The candidate’s name, or their id in the ATS.",
+					"required": true
+				},
+				{
+					"name": "stage",
+					"description": "before or after the call. Default: before.",
+					"required": false
+				},
+				{
+					"name": "job",
+					"description": "Optional: the job title (or its id) this is about.",
+					"required": false
+				},
+				{
+					"name": "when",
+					"description": "Optional, after: which call, for example \"yesterday\". Default: the most recent.",
+					"required": false
+				},
+				{
+					"name": "channel",
+					"description": "Optional, after: the follow-up by email, WhatsApp or LinkedIn. Default: email.",
+					"required": false
+				},
+				{
+					"name": "language",
+					"description": "Optional: the language to answer in, for example Dutch. Default: the language you write in.",
+					"required": false
+				}
+			]
+		},
+		{
+			"name": "put_forward",
+			"title": "Put a candidate forward",
+			"description": "Checks first (consent, evidence per must-have, terms, risks), then writes the profile and a short cover message for the client or hiring manager. Kept as drafts; you send.",
+			"arguments": [
+				{
+					"name": "candidate",
+					"description": "The candidate’s name, or their id in the ATS.",
+					"required": true
+				},
+				{
+					"name": "job",
+					"description": "The job title (or its id in the ATS).",
+					"required": true
+				},
+				{
+					"name": "language",
+					"description": "Optional: the language to answer in, for example Dutch. Default: the language you write in.",
+					"required": false
+				}
+			]
+		},
+		{
+			"name": "shortlist_review",
+			"title": "Shortlist review",
+			"description": "A job’s shortlist and pipeline side by side: evidence per requirement, who is stalled or waiting for an answer, the next action per person, and an update ready to share.",
+			"arguments": [
+				{
+					"name": "job",
+					"description": "The job title (or its id in the ATS).",
+					"required": true
+				},
+				{
+					"name": "manager",
+					"description": "Optional, in-house: the hiring manager the update is for.",
+					"required": false
+				},
+				{
+					"name": "language",
+					"description": "Optional: the language to answer in, for example Dutch. Default: the language you write in.",
+					"required": false
+				}
+			]
+		},
+		{
+			"name": "day_sweep",
+			"title": "Day sweep",
+			"description": "The loose ends of your day in one list: calls to match, people waiting for an answer, must-haves still to ask, jobs with a thin funnel. Proposes the call matches that are clear.",
+			"arguments": [
+				{
+					"name": "jobs",
+					"description": "Optional: up to five job titles to look at, separated by commas. Default: I’ll ask.",
+					"required": false
+				},
+				{
+					"name": "language",
+					"description": "Optional: the language to answer in, for example Dutch. Default: the language you write in.",
+					"required": false
+				}
+			]
+		}
+	]
+}
