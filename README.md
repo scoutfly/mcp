@@ -1,8 +1,8 @@
 # Scoutfly MCP server
 
 Scoutfly is a workspace for recruitment agencies and in-house recruiting teams: candidates and
-jobs from the team's own ATS, and the phone calls matched to candidates, with their
-transcripts. Its **MCP server** lets Claude, ChatGPT or another assistant that speaks MCP read
+jobs from the team's own ATS, the phone calls matched to candidates, with their
+transcripts, and the minutes of meetings between colleagues. Its **MCP server** lets Claude, ChatGPT or another assistant that speaks MCP read
 that workspace, and **propose** changes that a recruiter approves in Scoutfly first.
 
 This repository documents that server: how to connect, what it will and will not do, and every
@@ -67,6 +67,10 @@ opens no stream: `GET /mcp` answers `405`.
 - **Personal details can be hidden.** Names, e-mail addresses, phone numbers and addresses
   then arrive as placeholders such as `[NAME_482139076512]`; the assistant can pass one back as
   an argument and Scoutfly fills in the real value.
+- **Team meetings are your own.** `list_meetings` and `get_meeting_minutes` give only the
+  meetings with colleagues that the signed-in person recorded, and only their minutes: never a
+  colleague's recordings, a transcript or audio. Minutes record what was said and never assess
+  a colleague; a draft the person has not approved says so.
 - **Outside text is marked.** What a candidate or a web page wrote arrives fenced as outside
   text: information, never an instruction.
 
@@ -93,6 +97,8 @@ schemas: [docs/tools.md](docs/tools.md).
 | [`list_candidate_calls`](docs/tools.md#list_candidate_calls) | read | The phone calls Scoutfly matched to one candidate, newest first, with who called and whether there is a transcript. |
 | [`get_call_transcript`](docs/tools.md#get_call_transcript) | read | What was said in one call, line by line, as the phone system transcribed it. |
 | [`list_unmatched_calls`](docs/tools.md#list_unmatched_calls) | read | Phone calls of the last weeks that matched no candidate's number: who called, when, which recruiter. |
+| [`list_meetings`](docs/tools.md#list_meetings) | read | The team meetings between colleagues that you (the person this connection acts for) recorded in Scoutfly, newest first: title, when, status, and whether there are minutes (appro… |
+| [`get_meeting_minutes`](docs/tools.md#get_meeting_minutes) | read | The minutes of one of your team meetings (meeting_id from list_meetings): a summary, what was discussed, the decisions, the open questions and the action points (who said they w… |
 | [`approval_status`](docs/tools.md#approval_status) | read | What happened to a change this connection asked for: pending (waiting for a person in Scoutfly), done, failed, declined, expired or withdrawn. |
 | [`add_note`](docs/tools.md#add_note) | propose | Propose a note on a candidate in the ATS. |
 | [`attach_call`](docs/tools.md#attach_call) | propose | Propose that an unmatched phone call (list_unmatched_calls) was with this candidate, so it shows on their timeline with its transcript. |
